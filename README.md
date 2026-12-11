@@ -1,30 +1,53 @@
-# F1 Race Strategy Analyzer
+# Formula 1 Race Strategy Analyzer
 
-Analyzes 5,000 lap records across 10 circuits (2021-2023). Compares pit strategies: 1-Stop 18% DNF, 2-Stop 12% DNF; undercut/overcut timing critical on high-deg tracks (Monaco 3.2 laps, Silverstone 4.1 laps).
+Formula One is decided by fractions of a second and pit-wall calls. This project combines real championship standings with simulated lap and pit-stop data to compare teams, circuits and race strategies.
 
-## Business Question
-What pit strategy and tire management approach maximizes race finishing probability?
+**Live case study:** https://jayd409.github.io/projects/f1-race-strategy-analyzer/
 
-## Key Findings
-- 5,000 lap records, 10 F1 circuits (2021-2023 seasons) analyzed
-- Strategy effectiveness: 1-Stop strategy 18% DNF rate vs. 2-Stop 12% (safety margin difference)
-- Tire degradation variance: Monaco 3.2 laps per stint, Silverstone 4.1 laps, Spa 5.2 laps (fuel/braking effect)
-- Undercut/overcut success: pit advantage ~2.1 seconds median; effective within 3-lap gap; beyond requires 2+ stop
+## Business question
+How dominant were the 2021-2023 champions, and how do pace and pit strategy compare across teams?
 
-## How to Run
+## Approach
+- Uses the real final top-10 drivers' and top-5 constructors' standings for 2021-2023.
+- Simulates lap times and pit stops for the first ten circuits of each season and the top five drivers.
+- Uses SQL for standings, constructor points, average lap time, strategy mix and fastest team per circuit.
+
+## Key results
+- Real standings: Max Verstappen won all three titles; his 2023 margin was 290 points (575 to 285).
+- Red Bull scored 860 constructors' points in 2023.
+- Simulated pit stops: 2-stop was the most common strategy (73 driver-races).
+
+## Data
+Championship standings are the real final results. Lap times and pit stops are simulated, so pace and strategy results illustrate the analysis rather than describe real races.
+
+## How to run
+Requires Python 3.9 or newer.
+
 ```bash
-pip install pandas numpy matplotlib seaborn scikit-learn
-python3 main.py
+git clone https://github.com/jayd409/f1-race-strategy-analyzer.git
+cd f1-race-strategy-analyzer
+pip install -r requirements.txt
+python main.py
 ```
-Open `outputs/f1_dashboard.html` in your browser.
 
-## Project Structure
-- **src/data_generator.py** - Lap time, pit stop, strategy data
-- **src/charts.py** - Strategy comparison, tire degradation curves, circuit heatmaps
-- **src/database.py** - Race data persistence
+Then open `outputs/f1_dashboard.html` in a browser.
 
-## Tech Stack
-Python, Pandas, NumPy, Matplotlib, Seaborn, SQLite
+## Outputs
+- `outputs/f1_dashboard.html`
+- `outputs/data.db` (SQLite database)
+
+## Project structure
+```
+.gitignore
+main.py
+requirements.txt
+src/charts.py
+src/data_generator.py
+src/utils.py
+```
+
+## Tech stack
+Python, pandas, SQLite, Matplotlib
 
 ## Author
-Jay Desai · [jayd409@gmail.com](mailto:jayd409@gmail.com) · [Portfolio](https://jayd409.github.io)
+Jay Desai · [desai.p.jay@gmail.com](mailto:desai.p.jay@gmail.com) · [Portfolio](https://jayd409.github.io) · [GitHub](https://github.com/jayd409)

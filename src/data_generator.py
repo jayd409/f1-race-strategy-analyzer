@@ -1,6 +1,10 @@
 """
-Realistic F1 race data generator for 2021-2023 seasons.
-Covers lap times, pit stop strategies, constructor standings, driver points.
+F1 data for the 2021-2023 seasons.
+
+Championship standings (drivers top 10, constructors top 5) are the real final
+results. Lap times and pit stops are SIMULATED for the first ten circuits of each
+season and the top five drivers, so lap-time and strategy results illustrate
+the analysis rather than describe real races.
 """
 import random
 import sqlite3
@@ -10,42 +14,44 @@ random.seed(7)
 
 SEASONS = [2021, 2022, 2023]
 
+# Real final top-10 Drivers' Championship standings (official FIA results),
+# listed in finishing order. 2023: Alonso placed 4th ahead of Leclerc on countback.
 DRIVERS = {
     2021: [
-        ("Max Verstappen",    "Red Bull",    395),
-        ("Lewis Hamilton",    "Mercedes",    387),
-        ("Valtteri Bottas",   "Mercedes",    226),
-        ("Sergio Perez",      "Red Bull",    190),
-        ("Carlos Sainz",      "Ferrari",     164),
-        ("Lando Norris",      "McLaren",     160),
-        ("Charles Leclerc",   "Ferrari",     159),
-        ("Daniel Ricciardo",  "McLaren",     115),
-        ("Fernando Alonso",   "Alpine",       81),
-        ("Esteban Ocon",      "Alpine",       74),
+        ("Max Verstappen",   "Red Bull",     395.5),
+        ("Lewis Hamilton",   "Mercedes",     387.5),
+        ("Valtteri Bottas",  "Mercedes",     226),
+        ("Sergio Perez",     "Red Bull",     190),
+        ("Carlos Sainz",     "Ferrari",      164.5),
+        ("Lando Norris",     "McLaren",      160),
+        ("Charles Leclerc",  "Ferrari",      159),
+        ("Daniel Ricciardo", "McLaren",      115),
+        ("Pierre Gasly",     "AlphaTauri",   110),
+        ("Fernando Alonso",  "Alpine",       81),
     ],
     2022: [
-        ("Max Verstappen",    "Red Bull",    454),
-        ("Charles Leclerc",   "Ferrari",     308),
-        ("Sergio Perez",      "Red Bull",    305),
-        ("George Russell",    "Mercedes",    275),
-        ("Carlos Sainz",      "Ferrari",     246),
-        ("Lewis Hamilton",    "Mercedes",    240),
-        ("Lando Norris",      "McLaren",     122),
-        ("Esteban Ocon",      "Alpine",       92),
-        ("Sebastian Vettel",  "Aston Martin", 37),
-        ("Lance Stroll",      "Aston Martin", 18),
+        ("Max Verstappen",   "Red Bull",     454),
+        ("Charles Leclerc",  "Ferrari",      308),
+        ("Sergio Perez",     "Red Bull",     305),
+        ("George Russell",   "Mercedes",     275),
+        ("Carlos Sainz",     "Ferrari",      246),
+        ("Lewis Hamilton",   "Mercedes",     240),
+        ("Lando Norris",     "McLaren",      122),
+        ("Esteban Ocon",     "Alpine",       92),
+        ("Fernando Alonso",  "Alpine",       81),
+        ("Valtteri Bottas",  "Alfa Romeo",   49),
     ],
     2023: [
-        ("Max Verstappen",    "Red Bull",    575),
-        ("Sergio Perez",      "Red Bull",    285),
-        ("Fernando Alonso",   "Aston Martin",206),
-        ("Lewis Hamilton",    "Mercedes",    234),
-        ("Carlos Sainz",      "Ferrari",     200),
-        ("Charles Leclerc",   "Ferrari",     206),
-        ("Lando Norris",      "McLaren",     205),
-        ("Oscar Piastri",     "McLaren",     97),
-        ("George Russell",    "Mercedes",    175),
-        ("Lance Stroll",      "Aston Martin",74),
+        ("Max Verstappen",   "Red Bull",     575),
+        ("Sergio Perez",     "Red Bull",     285),
+        ("Lewis Hamilton",   "Mercedes",     234),
+        ("Fernando Alonso",  "Aston Martin", 206),
+        ("Charles Leclerc",  "Ferrari",      206),
+        ("Lando Norris",     "McLaren",      205),
+        ("Carlos Sainz",     "Ferrari",      200),
+        ("George Russell",   "Mercedes",     175),
+        ("Oscar Piastri",    "McLaren",      97),
+        ("Lance Stroll",     "Aston Martin", 74),
     ],
 }
 
@@ -65,7 +71,7 @@ CIRCUITS = {
            "Japan", "Qatar", "USA", "Mexico", "Abu Dhabi"],
 }
 
-STRATEGIES = ["1-Stop", "2-Stop", "3-Stop", "Undercut", "Overcut"]
+STRATEGIES = ["1-Stop", "2-Stop", "3-Stop"]
 TYRE_COMPOUNDS = ["Soft", "Medium", "Hard"]
 
 
@@ -103,7 +109,7 @@ def generate_pit_stops():
             drivers = DRIVERS[season][:5]
             for driver, constructor, _ in drivers:
                 stops = random.choices([1, 2, 3], weights=[40, 45, 15])[0]
-                strategy = STRATEGIES[stops - 1] if stops <= 3 else "3-Stop"
+                strategy = STRATEGIES[stops - 1]
                 for s in range(1, stops + 1):
                     lap = random.randint(15 * s, 25 * s)
                     rows.append({
@@ -125,7 +131,7 @@ def generate_constructors():
     rows = []
     for season in SEASONS:
         points = {
-            2021: [("Mercedes", 613), ("Red Bull", 585), ("Ferrari", 323),
+            2021: [("Mercedes", 613.5), ("Red Bull", 585.5), ("Ferrari", 323.5),
                    ("McLaren", 275), ("Alpine", 155)],
             2022: [("Red Bull", 759), ("Ferrari", 554), ("Mercedes", 515),
                    ("Alpine", 173), ("McLaren", 159)],

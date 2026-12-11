@@ -16,6 +16,7 @@ constr   = generate_constructors()
 drivers  = generate_driver_standings()
 
 save_to_db(laps, pits, constr, drivers)
+print('  Standings: real final results | Lap times & pit stops: simulated')
 
 print(f"\n  Lap time records   : {len(laps)}")
 print(f"  Pit stop records   : {len(pits)}")
@@ -23,7 +24,7 @@ print(f"  Constructor records: {len(constr)}")
 print(f"  Driver standings   : {len(drivers)}")
 
 # ── Driver Championship Standings by Season
-print("\n--- Championship Standings (Top 5 per Season) ---")
+print("\n--- Championship Standings, Top 5 per Season (real) ---")
 r1 = query("""
     SELECT season, driver, constructor, points, championship_rank
     FROM driver_standings
@@ -33,7 +34,7 @@ r1 = query("""
 print(r1.to_string(index=False))
 
 # ── Constructor Points Progression
-print("\n--- Constructor Points by Season ---")
+print("\n--- Constructor Points by Season (real) ---")
 r2 = query("""
     SELECT season, constructor, points, championship_rank
     FROM constructor_standings
@@ -42,7 +43,7 @@ r2 = query("""
 print(r2.to_string(index=False))
 
 # ── Average Lap Time by Constructor (2023)
-print("\n--- Average Lap Time by Constructor (2023) ---")
+print("\n--- Average Lap Time by Constructor (2023, simulated laps) ---")
 r3 = query("""
     SELECT constructor,
            ROUND(AVG(lap_time_sec), 3) AS avg_lap_sec,
@@ -55,7 +56,7 @@ r3 = query("""
 print(r3.to_string(index=False))
 
 # ── Pit Stop Strategy Distribution
-print("\n--- Pit Stop Strategy Distribution (all seasons) ---")
+print("\n--- Pit Stop Strategy Distribution (all seasons, simulated) ---")
 r4 = query("""
     SELECT strategy,
            COUNT(DISTINCT driver || circuit || season) AS races,
@@ -67,7 +68,7 @@ r4 = query("""
 print(r4.to_string(index=False))
 
 # ── Fastest average lap per circuit (2023)
-print("\n--- Fastest Constructor per Circuit (2023, avg lap time) ---")
+print("\n--- Fastest Constructor per Circuit (2023, simulated laps) ---")
 r5 = query("""
     SELECT circuit, constructor,
            ROUND(MIN(avg_lap), 3) AS best_avg_lap_sec
@@ -83,4 +84,6 @@ r5 = query("""
 """)
 print(r5.to_string(index=False))
 
-print("\n✓  Analysis complete. Database saved to outputs/data.db")
+from charts import build_dashboard
+build_dashboard(drivers, constr, laps, pits)
+print("\n✓  Analysis complete. Database: outputs/data.db | Dashboard: outputs/f1_dashboard.html")
